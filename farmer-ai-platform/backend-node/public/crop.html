@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+<title>Farmer AI - Crop Recommendation</title>
+
+<style>
+
+body{
+font-family: Arial, Helvetica, sans-serif;
+background: linear-gradient(135deg,#3cb371,#6dd5fa);
+margin:0;
+padding:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+padding:30px;
+border-radius:10px;
+width:350px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+text-align:center;
+}
+
+h2{
+color:#2e8b57;
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:6px 0;
+border:1px solid #ccc;
+border-radius:5px;
+font-size:14px;
+}
+
+button{
+background:#2e8b57;
+color:white;
+border:none;
+padding:12px;
+width:100%;
+font-size:16px;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+transition:0.3s;
+}
+
+button:hover{
+background:#1f6f46;
+}
+
+#result{
+margin-top:20px;
+font-size:18px;
+font-weight:bold;
+color:#333;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🌾 Crop Recommendation</h2>
+
+<input id="N" placeholder="Nitrogen">
+<input id="P" placeholder="Phosphorus">
+<input id="K" placeholder="Potassium">
+<input id="temp" placeholder="Temperature">
+<input id="humidity" placeholder="Humidity">
+<input id="ph" placeholder="pH Value">
+<input id="rainfall" placeholder="Rainfall">
+
+<select id="soil">
+<option value="1">Sandy Soil</option>
+<option value="2">Loamy Soil</option>
+<option value="3">Clay Soil</option>
+</select>
+
+<button onclick="predictCrop()">Predict Crop</button>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+
+function predictCrop(){
+
+const data = {
+N: Number(document.getElementById("N").value),
+P: Number(document.getElementById("P").value),
+K: Number(document.getElementById("K").value),
+temperature: Number(document.getElementById("temp").value),
+humidity: Number(document.getElementById("humidity").value),
+ph: Number(document.getElementById("ph").value),
+rainfall: Number(document.getElementById("rainfall").value),
+soil_type: Number(document.getElementById("soil").value)
+}
+
+fetch("/api/crop/predict",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body: JSON.stringify(data)
+})
+.then(res=>res.json())
+.then(result=>{
+
+document.getElementById("result").innerText =
+"Recommended Crop: " + result.recommended_crop
+
+})
+.catch(()=>{
+document.getElementById("result").innerText="Prediction failed"
+})
+
+}
+
+</script>
+
+</body>
+</html>

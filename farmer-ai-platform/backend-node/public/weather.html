@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmer AI | Weather Station</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #1b4332;
+            --accent: #40916c;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); /* Natural Green Gradient */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .weather-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h2 { color: var(--primary); margin-bottom: 25px; font-weight: 800; }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 2px solid #eee;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover { background: var(--accent); transform: translateY(-2px); }
+
+        #weather { margin-top: 30px; }
+
+        /* Weather Output Styling */
+        .result-box {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+        }
+
+        .city-name { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .state-name { font-size: 0.9rem; color: #666; display: block; margin-bottom: 15px; }
+        
+        .temp-display {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-icon { color: #f1c40f; font-size: 2.5rem; }
+
+        .details {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .error { color: #e74c3c; background: #fdf2f2; padding: 10px; border-radius: 10px; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="weather-card">
+    <h2><i class="fas fa-cloud-sun"></i> Weather Live</h2>
+    
+    <div class="search-box">
+        <input id="city" placeholder="Search City (e.g. Madurai)" onkeypress="if(event.key==='Enter') getWeather()">
+    </div>
+    
+    <button onclick="getWeather()">
+        <i class="fas fa-search-location"></i> Check Forecast
+    </button>
+
+    <div id="weather">
+        <p style="color: #666;">Enter your city to get real-time climate data.</p>
+    </div>
+</div>
+
+<script>
+async function getWeather() {
+    const cityInput = document.getElementById("city");
+    const weatherDisplay = document.getElementById("weather");
+    const cityName = cityInput.value.trim();
+
+    if (!cityName) {
+        weatherDisplay.innerHTML = "<p class='error'>Please enter a city name!</p>";
+        return;
+    }
+
+    weatherDisplay.innerHTML = "<div class='loader'><i class='fas fa-spinner fa-spin'></i> Syncing...</div>";
+
+    try {
+        // Step 1: Geocoding
+        const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=en&format=json&country=IN`;
+        const geoRes = await fetch(geoUrl);
+        const geoData = await geoRes.json();
+
+        if (!geoData.results) throw new Error("Location not found");
+
+        const location = geoData.results[0];
+
+        // Step 2: Weather Data
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current_weather=true`;
+        const weatherRes = await fetch(weatherUrl);
+        const weatherData = await weatherRes.json();
+
+        const current = weatherData.current_weather;
+        
+        // Pick an icon based on temp
+        let icon = current.temperature > 30 ? "fa-sun" : "fa-cloud-sun";
+        if(current.weathercode > 50) icon = "fa-cloud-showers-heavy";
+
+        // Step 3: UI Output
+        weatherDisplay.innerHTML = `
+            <div class="result-box">
+                <span class="city-name">${location.name}</span>
+                <span class="state-name">${location.admin1 || 'India'}</span>
+                
+                <div class="temp-display">
+                    <i class="fas ${icon} weather-icon"></i>
+                    ${current.temperature}°C
+                </div>
+                
+                <div class="details">
+                    <span><i class="fas fa-wind"></i> ${current.windspeed} km/h</span>
+                    <span><i class="fas fa-compass"></i> ${current.winddirection}°</span>
+                </div>
+            </div>
+        `;
+
+    } catch (err) {
+        weatherDisplay.innerHTML = `<p class="error"><strong>Oops!</strong> ${err.message}</p>`;
+    }
+}
+</script>
+
+</body>
+</html>

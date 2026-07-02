@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Farm Profit Calculator</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f5f7f6;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.card{
+background:white;
+padding:35px;
+border-radius:15px;
+box-shadow:0 10px 25px rgba(0,0,0,0.08);
+width:400px;
+}
+
+h2{
+text-align:center;
+color:#1b4332;
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+width:100%;
+padding:12px;
+background:#1b4332;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:16px;
+margin-top:10px;
+}
+
+button:hover{
+background:#2d6a4f;
+}
+
+.result{
+margin-top:20px;
+background:#f1fff4;
+padding:15px;
+border-radius:8px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Farm Profit Calculator</h2>
+
+<input id="crop" placeholder="Crop Name">
+
+<input id="seedCost" type="number" placeholder="Seed Cost">
+
+<input id="fertilizerCost" type="number" placeholder="Fertilizer Cost">
+
+<input id="workerSalary" type="number" placeholder="Worker Salary">
+
+<input id="otherExpenses" type="number" placeholder="Other Expenses">
+
+<input id="pricePerKg" type="number" placeholder="Selling Price per Kg">
+
+<input id="quantity" type="number" placeholder="Total Production (Kg)">
+
+<button onclick="calculateProfit()">Calculate Profit</button>
+
+<div class="result" id="resultBox"></div>
+
+</div>
+
+<script>
+
+function calculateProfit(){
+
+let crop=document.getElementById("crop").value
+
+let seed=Number(document.getElementById("seedCost").value)
+
+let fertilizer=Number(document.getElementById("fertilizerCost").value)
+
+let worker=Number(document.getElementById("workerSalary").value)
+
+let other=Number(document.getElementById("otherExpenses").value)
+
+let price=Number(document.getElementById("pricePerKg").value)
+
+let qty=Number(document.getElementById("quantity").value)
+
+let totalExpense=seed+fertilizer+worker+other
+
+let revenue=price*qty
+
+let profit=revenue-totalExpense
+
+let result=""
+
+result+="<b>Crop:</b> "+crop+"<br><br>"
+result+="<b>Total Expenses:</b> ₹"+totalExpense+"<br>"
+result+="<b>Total Revenue:</b> ₹"+revenue+"<br>"
+
+if(profit>=0){
+result+="<b style='color:green'>Profit:</b> ₹"+profit
+}else{
+result+="<b style='color:red'>Loss:</b> ₹"+profit
+}
+
+document.getElementById("resultBox").innerHTML=result
+
+}
+
+</script>
+
+</body>
+
+</html>

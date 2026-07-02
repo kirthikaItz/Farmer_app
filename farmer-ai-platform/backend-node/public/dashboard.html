@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer AI | Premium Dashboard</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --primary: #1b4332;
+    --primary-light: #2d6a4f;
+    --secondary: #40916c;
+    --accent: #d8f3dc;
+    --bg: #f4f7f5;
+    --card-bg: #ffffff;
+    --text-main: #2d3436;
+    --text-muted: #636e72;
+    --radius: 16px;
+    --shadow: 0 10px 30px rgba(27, 67, 50, 0.05);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    margin: 0;
+    padding-bottom: 60px;
+}
+
+/* NAV */
+nav {
+    background: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+
+.logo {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: 0.5px;
+}
+
+/* HEADER */
+header {
+    text-align: center;
+    padding: 50px 20px 30px;
+}
+
+header h1 {
+    color: var(--primary);
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin: 0;
+}
+
+/* CONTAINER & GRIDS */
+.container {
+    max-width: 1300px;
+    margin: auto;
+    padding: 0 20px;
+}
+
+/* Row for the 5 original feature links */
+.feature-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+/* Grid for the 3 monitoring modules */
+.monitor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 1024px) {
+    .feature-row { grid-template-columns: repeat(3, 1fr); }
+    .monitor-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+    .feature-row { grid-template-columns: repeat(2, 1fr); }
+    .monitor-grid { grid-template-columns: 1fr; }
+    .chart-row { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 480px) {
+    .feature-row { grid-template-columns: 1fr; }
+}
+
+/* CARDS & LINKS */
+.card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    border: 1px solid rgba(0,0,0,0.02);
+}
+
+.card-link .card:hover {
+    transform: translateY(-5px);
+    border-color: var(--secondary);
+    box-shadow: 0 15px 35px rgba(64, 145, 108, 0.1);
+}
+
+.card h3 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    color: var(--primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.card p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* INPUTS & BUTTONS */
+.input-group {
+    margin-bottom: 12px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-sizing: border-box;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 0 3px var(--accent);
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: var(--primary);
+    color: white;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: var(--transition);
+    margin-top: 8px;
+}
+
+button:hover {
+    background: var(--primary-light);
+}
+
+.result-text {
+    margin-top: 15px;
+    margin-bottom: 0;
+    font-weight: 600;
+    color: var(--primary);
+    font-size: 0.95rem;
+}
+
+/* SECTION TITLE */
+.section-title {
+    margin: 45px 0 20px;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+/* CHARTS ROW */
+.chart-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 20px;
+}
+
+.chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    box-sizing: border-box;
+    min-width: 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">
+        <i class="fas fa-leaf"></i> FARMER.AI
+    </div>
+    <i class="fas fa-user-circle" style="font-size:1.6rem; color: var(--primary); cursor:pointer;"></i>
+</nav>
+
+<header>
+    <h1>Intelligence for the Soil</h1>
+    <p>Smart farming with sustainability insights</p>
+</header>
+
+<div class="container">
+
+    <div class="feature-row">
+        <a href="crop.html" class="card-link">
+            <div class="card">
+                <h3>🌱 Crop Intel</h3>
+                <p>AI-based crop recommendation</p>
+            </div>
+        </a>
+        <a href="fertilizer.html" class="card-link">
+            <div class="card">
+                <h3>🧪 Nutrient Logic</h3>
+                <p>Smart fertilizer planning</p>
+            </div>
+        </a>
+        <a href="disease.html" class="card-link">
+            <div class="card">
+                <h3>📷 Pest & Disease</h3>
+                <p>Detect plant diseases</p>
+            </div>
+        </a>
+        <a href="weather.html" class="card-link">
+            <div class="card">
+                <h3>🌦 Weather</h3>
+                <p>Live weather updates</p>
+            </div>
+        </a>
+        <a href="market.html" class="card-link">
+            <div class="card">
+                <h3>💰 Market</h3>
+                <p>Check crop prices</p>
+            </div>
+        </a>
+    </div>
+
+    <h2 class="section-title">📊 Resource Monitoring</h2>
+
+    <div class="monitor-grid">
+        <div class="card">
+            <h3>🌍 Carbon Footprint</h3>
+            <div class="input-group">
+                <input id="tractor" placeholder="Tractor (kg)" type="number">
+                <input id="fertilizer" placeholder="Fertilizer (kg)" type="number">
+                <input id="electricity" placeholder="Electricity (kg)" type="number">
+            </div>
+            <button onclick="calculateCarbon()">Calculate</button>
+            <p id="carbonResult" class="result-text"></p>
+        </div>
+
+        <div class="card">
+            <h3>💧 Water Monitoring</h3>
+            <div class="input-group">
+                <input id="water" placeholder="Water (Litres)" type="number">
+            </div>
+            <button onclick="calculateWater()">Check</button>
+            <p id="waterResult" class="result-text"></p>
+        </div>
+
+        <div class="card">
+            <h3>⚡ Energy Monitoring</h3>
+            <div class="input-group">
+                <input id="energy" placeholder="Energy (kWh)" type="number">
+            </div>
+            <button onclick="calculateEnergy()">Check</button>
+            <p id="energyResult" class="result-text"></p>
+        </div>
+    </div>
+
+    <h2 class="section-title">📈 Sustainability Trends</h2>
+
+    <div class="chart-row">
+        <div class="chart-container">
+            <canvas id="carbonChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <canvas id="waterChart"></canvas>
+        </div>
+        <div class="chart-container">
+            <canvas id="energyChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Global chart variables so functions can access and update them
+let carbonChartInstance, waterChartInstance, energyChartInstance;
+
+// INITIALIZE CHARTS
+carbonChartInstance = new Chart(document.getElementById("carbonChart"), {
+    type: "line",
+    data: {
+        labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+        datasets: [{
+            label: "Carbon (kg CO2)",
+            data: [50, 60, 55, 70, 65, 80, 90],
+            borderColor: '#1b4332',
+            backgroundColor: 'rgba(27, 67, 50, 0.1)',
+            tension: 0.3
+        }]
+    },
+    options: { responsive: true }
+});
+
+waterChartInstance = new Chart(document.getElementById("waterChart"), {
+    type: "bar",
+    data: {
+        labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+        datasets: [{
+            label: "Water (Litres)",
+            data: [200, 250, 300, 220, 270, 310, 350],
+            backgroundColor: '#40916c'
+        }]
+    },
+    options: { responsive: true }
+});
+
+energyChartInstance = new Chart(document.getElementById("energyChart"), {
+    type: "line",
+    data: {
+        labels: ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+        datasets: [{
+            label: "Energy (kWh)",
+            data: [30, 40, 35, 50, 45, 60, 70],
+            borderColor: '#2d6a4f',
+            backgroundColor: 'rgba(45, 106, 79, 0.1)',
+            tension: 0.3
+        }]
+    },
+    options: { responsive: true }
+});
+
+// DYNAMIC UPDATES LOGIC
+
+// CARBON
+function calculateCarbon(){
+    let t = Number(document.getElementById("tractor").value);
+    let f = Number(document.getElementById("fertilizer").value);
+    let e = Number(document.getElementById("electricity").value);
+
+    let total = t + f + e;
+
+    document.getElementById("carbonResult").innerText = "Total Carbon: " + total + " kg CO2";
+    
+    // Update the last data point (Index 6 for Sunday) and refresh chart
+    carbonChartInstance.data.datasets[0].data[6] = total;
+    carbonChartInstance.update();
+}
+
+// WATER
+function calculateWater(){
+    let w = Number(document.getElementById("water").value);
+    let status = w > 500 ? "⚠ High Usage" : "✅ Normal";
+
+    document.getElementById("waterResult").innerText = "Water Status: " + status;
+    
+    // Update the last data point (Index 6 for Sunday) and refresh chart
+    waterChartInstance.data.datasets[0].data[6] = w;
+    waterChartInstance.update();
+}
+
+// ENERGY
+function calculateEnergy(){
+    let e = Number(document.getElementById("energy").value);
+    let status = e > 100 ? "⚠ High Usage" : "✅ Efficient";
+
+    document.getElementById("energyResult").innerText = "Energy Status: " + status;
+    
+    // Update the last data point (Index 6 for Sunday) and refresh chart
+    energyChartInstance.data.datasets[0].data[6] = e;
+    energyChartInstance.update();
+}
+</script>
+
+</body>
+</html>
